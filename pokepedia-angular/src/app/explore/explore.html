@@ -1,0 +1,244 @@
+<div class="bg-light">
+
+  <!-- HERO SECTION -->
+  <section class="container-fluid py-5" style="background: linear-gradient(135deg, #ffcb05, #ff8c42);">
+
+    <div class="container text-center py-4">
+
+      <span class="badge bg-dark p-2 mb-3">
+        ⚡ YOUR POKÉMON DATABASE
+      </span>
+
+      <h1 class="display-3 fw-bold text-dark">
+        Pokémon Pokédex
+      </h1>
+
+      <p class="lead mt-3">
+        Discover, explore and learn about your favourite Pokémon!
+      </p>
+
+      <div class="mt-4">
+        <span class="badge bg-danger p-2 me-2">
+          Catch Your Favourite
+        </span>
+        <span class="badge bg-dark p-2">
+          Explore The Universe
+        </span>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- SEARCH AND FILTER -->
+  <section class="container py-5">
+
+    <div class="row align-items-center mb-4">
+
+      <div class="col-lg-5 mb-3 mb-lg-0">
+        <h2 class="fw-bold">Explore Pokémon</h2>
+        <p class="text-muted mb-0">
+          Search and discover Pokémon from the Pokédex.
+        </p>
+      </div>
+
+      <div class="col-lg-7">
+
+        <div class="input-group input-group-lg shadow-sm">
+
+          <input type="text" class="form-control border-0" placeholder="Search Pokémon by name..."
+            [(ngModel)]="searchTerm" (input)="searchPokemon()">
+
+          <button class="btn btn-danger px-4" type="button" (click)="searchPokemon()">
+            🔍 Search
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- TYPE FILTER -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+
+      <button class="btn rounded-pill" [class.btn-danger]="selectedType === ''"
+        [class.btn-outline-danger]="selectedType !== ''" (click)="filterByType('')">
+        All
+      </button>
+
+      @for (type of pokemonTypes; track type) {
+      <button class="btn rounded-pill" [class.btn-danger]="selectedType === type"
+        [class.btn-outline-danger]="selectedType !== type" (click)="filterByType(type)">
+        {{ type | titlecase }}
+      </button>
+      }
+
+    </div>
+
+
+    <!-- RESULTS INFO -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+
+      <h5 class="fw-bold mb-0">
+        Pokédex Collection
+      </h5>
+
+      <span class="badge bg-warning text-dark p-2">
+        {{ filteredPokemon.length }} Pokémon
+      </span>
+
+    </div>
+
+
+    <!-- LOADING -->
+    @if (isLoading) {
+
+    <div class="text-center py-5">
+
+      <div class="spinner-border text-danger" role="status">
+      </div>
+
+      <p class="text-muted mt-3">
+        Loading Pokémon...
+      </p>
+
+    </div>
+
+    }
+
+
+    <!-- ERROR -->
+    @if (errorMessage) {
+
+    <div class="alert alert-danger text-center">
+      {{ errorMessage }}
+    </div>
+
+    }
+
+
+    <!-- POKEMON CARDS -->
+    @if (!isLoading && !errorMessage) {
+
+    <div class="row g-4">
+
+      @for (pokemon of filteredPokemon; track pokemon.id) {
+
+      <div class="col-6 col-md-4 col-lg-3">
+
+        <div class="card border-0 shadow-sm rounded-4 h-100 pokemon-card">
+
+          <div class="card-body text-center p-3">
+
+            <div class="d-flex justify-content-between">
+
+              <span class="badge bg-light text-dark">
+                #{{ pokemon.id }}
+              </span>
+
+              <span class="badge bg-warning text-dark">
+                {{ pokemon.base_experience ?? 'N/A' }} XP
+              </span>
+
+            </div>
+
+            <img [src]="pokemon.image" [alt]="pokemon.name" class="img-fluid pokemon-image my-3" loading="lazy">
+
+            <h5 class="fw-bold text-capitalize">
+              {{ pokemon.name }}
+            </h5>
+
+            <div class="d-flex justify-content-center flex-wrap gap-2 mt-2">
+
+              @for (type of pokemon.types; track type) {
+              <span class="badge rounded-pill" [ngClass]="getTypeClass(type)">
+                {{ type | titlecase }}
+              </span>
+              }
+
+            </div>
+
+            <div class="row mt-3 g-2">
+
+              <div class="col-6">
+                <div class="bg-light rounded-3 p-2">
+                  <small class="text-muted">Height</small>
+                  <p class="fw-bold mb-0">
+                    {{ pokemon.height / 10 }} m
+                  </p>
+                </div>
+              </div>
+
+              <div class="col-6">
+                <div class="bg-light rounded-3 p-2">
+                  <small class="text-muted">Weight</small>
+                  <p class="fw-bold mb-0">
+                    {{ pokemon.weight / 10 }} kg
+                  </p>
+                </div>
+              </div>
+
+            </div>
+
+            <button class="btn btn-outline-danger rounded-pill w-100 mt-3" (click)="viewPokemon(pokemon.id)">
+              View Details
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      } @empty {
+
+      <div class="col-12 text-center py-5">
+
+        <div class="display-1">🔍</div>
+
+        <h4 class="fw-bold mt-3">
+          No Pokémon Found!
+        </h4>
+
+        <p class="text-muted">
+          Try searching with another Pokémon name.
+        </p>
+
+        <button class="btn btn-danger rounded-pill" (click)="clearFilters()">
+          Clear Filters
+        </button>
+
+      </div>
+
+      }
+
+    </div>
+
+    }
+
+
+    <!-- LOAD MORE -->
+    @if (hasMore && !isLoading && !errorMessage && !selectedType && !searchTerm) {
+
+    <div class="text-center mt-5">
+
+      <button class="btn btn-danger btn-lg rounded-pill px-5" (click)="loadMore()" [disabled]="isLoadingMore">
+
+        @if (isLoadingMore) {
+        Loading...
+        } @else {
+        Load More Pokémon ⚡
+        }
+
+      </button>
+
+    </div>
+
+    }
+
+  </section>
+
+
+</div>

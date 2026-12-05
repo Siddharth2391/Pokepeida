@@ -1,0 +1,38 @@
+
+.pokemon-card {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    overflow: hidden;
+}
+
+.pokemon-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.12) !important;
+}
+
+.pokemon-image {
+    width: 160px;
+    height: 160px;
+    object-fit: contain;
+    transition: transform 0.3s ease;
+}
+
+.pokemon-card:hover .pokemon-image {
+    transform: scale(1.08);
+}
+
+.btn-outline-danger:hover {
+    color: white;
+}
+
+.bg-pink {
+    background-color: #e879f9;
+}
+
+@media (max-width: 576px) {
+
+    .pokemon-image {
+        width: 115px;
+        height: 115px;
+    }
+
+}
